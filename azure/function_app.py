@@ -20,8 +20,16 @@ import logging
 import azure.functions as func
 
 import alertas
+import clientes_whatsapp
 
 app = func.FunctionApp()
+
+
+@app.queue_trigger(arg_name="msg", queue_name="whatsapp-clientes",
+                   connection="AzureWebJobsStorage")
+def whatsapp_clientes(msg: func.QueueMessage) -> None:
+    """Mensajes de Power Automate: bienvenida en Cierre de Negocio y avisos de etapa."""
+    clientes_whatsapp.procesar(msg.get_body().decode("utf-8"))
 
 
 @app.timer_trigger(schedule="0 */5 * * * *", arg_name="timer", run_on_startup=False,
